@@ -1,0 +1,28 @@
+  name: Probe
+    on: workflow_dispatch
+    jobs:
+      probe:
+        runs-on: ubuntu-latest
+        steps:
+          - name: Probe login api
+            run: |
+              python - <<'PY'
+              import urllib.request, urllib.parse
+              url = "https://api.xixunyun.com/login/api?version=5.2.0"
+              data = urllib.parse.urlencode({
+                  "account": "probe", "password": "probe",
+                  "school_id": "11", "request_source": "3",
+              }).encode()
+              req = urllib.request.Request(url, data=data, headers={
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 13; 
+  22101316C) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
+                  "Content-Type": "application/x-www-form-urlencoded",
+              })
+              try:
+                  r = urllib.request.urlopen(req, timeout=30)
+                  print("HTTP", r.status)
+                  print("Content-Type:", r.headers.get("Content-Type"))
+                  print(r.read().decode("utf-8", "replace")[:600])
+              except Exception as e:
+                  print("ERR:", e)
+              PY
